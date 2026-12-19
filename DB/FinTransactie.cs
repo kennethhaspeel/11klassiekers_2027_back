@@ -6,7 +6,7 @@
         public int DeelnemerId { get; set; }
         public required Deelnemer Deelnemer { get; set; }
         public int Bedrag { get; set; }
-        public DateTime Datum { get; set; }
+        public DateOnly Datum { get; set; }
         public FinTransactieType FinTransactieType { get; set; }
     }
 

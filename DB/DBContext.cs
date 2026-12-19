@@ -20,6 +20,14 @@ namespace _11klassiekers_2027_back.DB
         {
             base.OnModelCreating(modelBuilder);
 
+            modelBuilder.Entity<Deelnemer>().ToTable("deelnemers");
+            modelBuilder.Entity<Ploeg>().ToTable("ploegen");
+            modelBuilder.Entity<Renner>().ToTable("renners");
+            modelBuilder.Entity<Selectie>().ToTable("selecties");
+            modelBuilder.Entity<Wedstrijd>().ToTable("wedstrijden");
+            modelBuilder.Entity<Uitslag>().ToTable("uitslagen");
+            modelBuilder.Entity<FinTransactie>().ToTable("fintransacties");
+
             modelBuilder.Entity<Ploeg>()
                 .HasMany(p => p.Renners)
                 .WithOne(r => r.Ploeg)
@@ -28,6 +36,7 @@ namespace _11klassiekers_2027_back.DB
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Selectie>()
+                .ToTable("selecties")
                 .HasKey(s => new { s.DeelnemerId, s.RennerId });
 
             modelBuilder.Entity<Selectie>()
@@ -45,6 +54,7 @@ namespace _11klassiekers_2027_back.DB
                 .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<Uitslag>()
+                
                 .HasOne(u => u.Renner)
                 .WithMany(r => r.Uitslagen)
                 .HasForeignKey(u => u.RennerId)

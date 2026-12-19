@@ -9,7 +9,7 @@ namespace _11klassiekers_2027_back.DB
         public Deelnemer Deelnemer { get; set; } = null!;
         public int RennerId { get; set; }
         public Renner Renner { get; set; } = null!;
-        public DateTime PloegIn { get; set; }
-        public DateTime PloegUit { get; set; }
+        public DateOnly PloegIn { get; set; }
+        public DateOnly? PloegUit { get; set; }
     }
 }
