@@ -1,0 +1,1 @@
+import{t as e}from"./index-BLH8RbZW.js";var t=e(),n=()=>t.jsx(`div`,{children:`Lazy Voorbeeld Component`});export{n as default};
