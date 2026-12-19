@@ -2,6 +2,8 @@
 
 namespace _11klassiekers_2027_back.DB
 {
+
+    // dotnet user-secrets set "Otp:SecretKey" "39LCh*KZMN3Q*T#noal^"
     public class DB_Context : DbContext
     {
         public DB_Context(DbContextOptions<DB_Context> options) : base(options)
@@ -14,6 +16,7 @@ namespace _11klassiekers_2027_back.DB
         public DbSet<Wedstrijd> Wedstrijden { get; set; }
         public DbSet<Uitslag> Uitslagen { get; set; }
         public DbSet<FinTransactie> FinTransacties { get; set; }
+        public DbSet<CodeAanvraag> CodeAanvragen { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -27,6 +30,7 @@ namespace _11klassiekers_2027_back.DB
             modelBuilder.Entity<Wedstrijd>().ToTable("wedstrijden");
             modelBuilder.Entity<Uitslag>().ToTable("uitslagen");
             modelBuilder.Entity<FinTransactie>().ToTable("fintransacties");
+            modelBuilder.Entity<CodeAanvraag>().ToTable("codeaanvragen");
 
             modelBuilder.Entity<Ploeg>()
                 .HasMany(p => p.Renners)
@@ -91,6 +95,15 @@ namespace _11klassiekers_2027_back.DB
             modelBuilder.Entity<Wedstrijd>()
                 .Property(w => w.Benaming)
                 .IsRequired();
+
+            modelBuilder.Entity<CodeAanvraag>()
+                .Property(a => a.Id)
+                .HasColumnName("id");
+
+            modelBuilder.Entity<Deelnemer>()
+                .HasIndex(d => d.GenormaliseerdEmail)
+                .IsUnique()
+                .HasDatabaseName("ux_deelnemers_genormaliseerd_email");
         }
     }
 }

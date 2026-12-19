@@ -1,6 +1,18 @@
+using _11klassiekers_2027_back.Interfaces;
+using Resend;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+
+builder.Services.AddOptions();
+builder.Services.AddHttpClient<ResendClient>();
+builder.Services.Configure<ResendClientOptions>(options =>
+{
+    options.ApiToken = builder.Configuration["RESEND_APITOKEN"]
+        ?? throw new InvalidOperationException("RESEND_APITOKEN is niet ingesteld.");
+});
+builder.Services.AddTransient<IResend, ResendClient>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -15,6 +27,8 @@ builder.Services.AddCors(options =>
             .AllowAnyMethod();
     });
 });
+builder.Services.AddScoped<IAuthProvider, AuthProvider>();
+
 
 var app = builder.Build();
 
