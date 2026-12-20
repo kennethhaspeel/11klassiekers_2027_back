@@ -1,9 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace _11klassiekers_2027_back.DB
 {
 
-
+    //add-migration init -outputdir "DB/Migrations"
     public class DB_Context : DbContext
     {
         public DB_Context(DbContextOptions<DB_Context> options) : base(options)

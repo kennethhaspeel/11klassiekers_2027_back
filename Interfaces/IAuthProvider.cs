@@ -73,11 +73,12 @@ namespace _11klassiekers_2027_back.Interfaces
             var aanvraag = await _db.CodeAanvragen
                 .FromSqlInterpolated($"SELECT * FROM codeaanvragen WHERE id = {aanvraagId} FOR UPDATE")
                 .SingleOrDefaultAsync(cancellationToken);
+            var nu = DateTime.UtcNow;
             if(aanvraag == null || aanvraag.GebruiktOp != null || aanvraag.VerlooptOp < nu || aanvraag.AantalPogingen >= maxVerificatiePogingen)
             {
                 return false; // Ongeldige aanvraag
             }
-            var nu = DateTime.UtcNow;
+            
             aanvraag.AantalPogingen++;  
             // Controleer of de code geldig is (6 cijfers)
             var GeldigeCode = code.Length == 6 && code.All(c => c >= '0' && c <= '9') && OtpCode.Verify(aanvraagId, code, _otpSecret, aanvraag.Verifier);
