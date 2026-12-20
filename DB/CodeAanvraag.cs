@@ -9,6 +9,9 @@
         public required string Email { get; set; }
         public required string GenormaliseerdEmail { get; set; }
         public required string PloegNaam { get; set; }
+        public int SchiftingUren { get; set; }
+        public int SchiftingMinuten { get; set; }
+        public int SchiftingSeconden { get; set; }
         public required byte[] Verifier { get; set; }
 
         public DateTime AangemaaktOp { get; set; } // UTC

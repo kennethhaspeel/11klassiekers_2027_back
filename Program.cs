@@ -1,9 +1,13 @@
+using _11klassiekers_2027_back.DB;
+using _11klassiekers_2027_back.Helpers;
 using _11klassiekers_2027_back.Interfaces;
+using Microsoft.EntityFrameworkCore;
 using Resend;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+builder.Services.AddDbContext<DB_Context>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddOptions();
 builder.Services.AddHttpClient<ResendClient>();
@@ -28,7 +32,7 @@ builder.Services.AddCors(options =>
     });
 });
 builder.Services.AddScoped<IAuthProvider, AuthProvider>();
-
+builder.Services.AddHttpClient<ICheckTurnstile, CheckTurnstile>();
 
 var app = builder.Build();
 

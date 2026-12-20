@@ -16,8 +16,8 @@ namespace _11klassiekers_2027_back.Controllers
             _authProvider = authProvider;
         }
 
-        [HttpPost("registratie")]
-        public async Task<IActionResult> Registratie([FromBody] Registratie_dto registratie)
+        [HttpPost("registratieaanvraag")]
+        public async Task<IActionResult> RegistratieAanvraag([FromBody] Registratie_dto registratie)
         {
             // Implement login logic here
             return Ok(new { message = "Login successful" });

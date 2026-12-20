@@ -9,17 +9,17 @@ namespace _11klassiekers_2027_back.Helpers
 
         public EmailSender(IResend resend) => _resend = resend;
 
-        public async Task ZendBevestigRegistratie(string recipient)
+        public async Task ZendBevestigAanvraag(string recipient, string code, CancellationToken cancellationToken)
         {
             var email = new EmailMessage
             {
                 From = "Mijn app <mail@jouwdomein.nl>",
                 Subject = "Welkom",
-                HtmlBody = "<p>Welkom!</p>"
+                HtmlBody = $"<p>Welkom! Je verificatiecode is: {code}</p>"
             };
             email.To.Add(recipient);
 
-            await _resend.EmailSendAsync(email);
+            await _resend.EmailSendAsync(email, cancellationToken);
         }
     }
 }
