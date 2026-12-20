@@ -20,7 +20,7 @@ namespace _11klassiekers_2027_back.Controllers
         public async Task<IActionResult> RegistratieAanvraag([FromBody] Registratie_dto registratie)
         {
             var resultaat = await _authProvider.VerwerkAanvraag(registratie, CancellationToken.None);
-            return resultaat ? Ok(new { message = "Registratie succesvol" }) : BadRequest(new { message = "Registratie mislukt" });
+            return resultaat != Guid.Empty ? Ok(new { id = resultaat }) : BadRequest(new { message = "Registratie mislukt" });
         }
 
         [HttpPost("bevestigregistratie")]

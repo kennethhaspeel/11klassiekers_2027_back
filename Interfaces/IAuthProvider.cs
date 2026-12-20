@@ -8,7 +8,7 @@ namespace _11klassiekers_2027_back.Interfaces
 {
     public interface IAuthProvider
     {
-        Task<bool> VerwerkAanvraag(Registratie_dto registratie, CancellationToken cancellationToken);
+        Task<Guid> VerwerkAanvraag(Registratie_dto registratie, CancellationToken cancellationToken);
         Task<bool> VerwerkVerificatie(Guid aanvraagId, string code, CancellationToken cancellationToken);
     }
 
@@ -30,7 +30,7 @@ namespace _11klassiekers_2027_back.Interfaces
 
             _otpSecret = Convert.FromBase64String(secret);
         }
-        public async Task<bool> VerwerkAanvraag(Registratie_dto registratie, CancellationToken cancellationToken)
+        public async Task<Guid> VerwerkAanvraag(Registratie_dto registratie, CancellationToken cancellationToken)
         {
             var email = registratie.Email.Trim();
             var genormaliseerdEmail = email.ToUpperInvariant();
@@ -60,12 +60,12 @@ namespace _11klassiekers_2027_back.Interfaces
             _db.CodeAanvragen.Add(codeAanvraag);
             await _db.SaveChangesAsync(cancellationToken);
             await _email.ZendBevestigAanvraag(email, code, cancellationToken);
-            return true;
+            return id;
         }
 
         public async Task<bool> VerwerkVerificatie(Guid aanvraagId, string code, CancellationToken cancellationToken)
         {
-            var nu = DateTime.UtcNow;
+            
             var maxVerificatiePogingen = 5;
             // check turnstile
 
@@ -77,7 +77,7 @@ namespace _11klassiekers_2027_back.Interfaces
             {
                 return false; // Ongeldige aanvraag
             }
-            
+            var nu = DateTime.UtcNow;
             aanvraag.AantalPogingen++;  
             // Controleer of de code geldig is (6 cijfers)
             var GeldigeCode = code.Length == 6 && code.All(c => c >= '0' && c <= '9') && OtpCode.Verify(aanvraagId, code, _otpSecret, aanvraag.Verifier);

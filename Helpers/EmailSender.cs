@@ -13,7 +13,7 @@ namespace _11klassiekers_2027_back.Helpers
         {
             var email = new EmailMessage
             {
-                From = "Mijn app <mail@jouwdomein.nl>",
+                From = "11 Klassiekers <contact@spelmaker.be>",
                 Subject = "Welkom",
                 HtmlBody = $"<p>Welkom! Je verificatiecode is: {code}</p>"
             };
