@@ -11,4 +11,10 @@
         public int SchiftingSeconden { get; set; }
         public required string TurnstileToken { get; set; }
     }
+
+    public class Verificatie_dto
+    {
+        public required Guid AanvraagId { get; set; }
+        public required string Code { get; set; }
+    }
 }

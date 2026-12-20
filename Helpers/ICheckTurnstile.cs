@@ -4,7 +4,7 @@ namespace _11klassiekers_2027_back.Helpers
 {
     public interface ICheckTurnstile
     {
-        Task<bool> VerifyTokenAsync(string token, CancellationToken cancellationToken);
+        Task VerifyTokenAsync(string token, CancellationToken cancellationToken);
     }
 
     public class CheckTurnstile : ICheckTurnstile
@@ -12,13 +12,15 @@ namespace _11klassiekers_2027_back.Helpers
         private readonly IConfiguration _configuration;
         private readonly HttpClient _httpClient;
         private readonly string _turnstileSecret;
+        private readonly string _verwachteHostname;
         public CheckTurnstile(IConfiguration configuration, HttpClient httpClient)
         {
             _configuration = configuration;
             _httpClient = httpClient;
             _turnstileSecret = configuration["Turnstile:SecretKey"] ?? throw new InvalidOperationException("Turnstile-secret ontbreekt.");
+            _verwachteHostname = configuration["Turnstile:Hostname"] ?? throw new InvalidOperationException("Turnstile-hostname ontbreekt.");
         }
-        public async Task<bool> VerifyTokenAsync(string token, CancellationToken cancellationToken)
+        public async Task VerifyTokenAsync(string token, CancellationToken cancellationToken)
         {
            
             var content = new FormUrlEncodedContent(new[]
@@ -29,7 +31,11 @@ namespace _11klassiekers_2027_back.Helpers
             var response = await _httpClient.PostAsync("https://challenges.cloudflare.com/turnstile/v0/siteverify", content, cancellationToken);
             response.EnsureSuccessStatusCode();
             var resultaat = await response.Content.ReadFromJsonAsync<TurnstileResponse>(cancellationToken: cancellationToken);
-            return resultaat?.Success & resultaat != null ?? false;
+            if (resultaat is null || !resultaat.Success || !string.Equals(resultaat.Hostname,_verwachteHostname,StringComparison.OrdinalIgnoreCase))
+            {
+                throw new Exception("Ongeldige Turnstile-respons.");
+            }
+
         }
     }
 }

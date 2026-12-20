@@ -32,6 +32,7 @@ builder.Services.AddCors(options =>
     });
 });
 builder.Services.AddScoped<IAuthProvider, AuthProvider>();
+builder.Services.AddScoped<EmailSender>();
 builder.Services.AddHttpClient<ICheckTurnstile, CheckTurnstile>();
 
 var app = builder.Build();

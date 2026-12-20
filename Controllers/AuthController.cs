@@ -19,15 +19,15 @@ namespace _11klassiekers_2027_back.Controllers
         [HttpPost("registratieaanvraag")]
         public async Task<IActionResult> RegistratieAanvraag([FromBody] Registratie_dto registratie)
         {
-            // Implement login logic here
-            return Ok(new { message = "Login successful" });
+            var resultaat = await _authProvider.VerwerkAanvraag(registratie, CancellationToken.None);
+            return resultaat ? Ok(new { message = "Registratie succesvol" }) : BadRequest(new { message = "Registratie mislukt" });
         }
 
         [HttpPost("bevestigregistratie")]
-        public async Task<IActionResult> BevestigRegistratie([FromBody] Guid AanvraagId)
+        public async Task<IActionResult> BevestigRegistratie([FromBody] Verificatie_dto verificatie)
         {
-            // Implement login logic here
-            return Ok(new { message = "Login successful" });
+            var resultaat = await _authProvider.VerwerkVerificatie(verificatie.AanvraagId, verificatie.Code, CancellationToken.None);
+            return resultaat ? Ok(new { message = "Verificatie succesvol" }) : BadRequest(new { message = "Verificatie mislukt" });
         }
     }
 }

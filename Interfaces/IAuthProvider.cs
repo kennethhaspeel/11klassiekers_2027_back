@@ -8,6 +8,8 @@ namespace _11klassiekers_2027_back.Interfaces
 {
     public interface IAuthProvider
     {
+        Task<bool> VerwerkAanvraag(Registratie_dto registratie, CancellationToken cancellationToken);
+        Task<bool> VerwerkVerificatie(Guid aanvraagId, string code, CancellationToken cancellationToken);
     }
 
     public class AuthProvider : IAuthProvider
@@ -28,17 +30,14 @@ namespace _11klassiekers_2027_back.Interfaces
 
             _otpSecret = Convert.FromBase64String(secret);
         }
-        public async Task<Guid> VerwerkAanvraag(Registratie_dto registratie, CancellationToken cancellationToken)
+        public async Task<bool> VerwerkAanvraag(Registratie_dto registratie, CancellationToken cancellationToken)
         {
             var email = registratie.Email.Trim();
             var genormaliseerdEmail = email.ToUpperInvariant();
 
-            //await _beveiliging.ControleerAanvraagAsync(genormaliseerdEmail,registratie.TurnstileToken,cancellationToken);
-            var turnstileResult = await _turnstile.VerifyTokenAsync(registratie.TurnstileToken, cancellationToken);
-            if(!turnstileResult)
-            {
-                throw new InvalidOperationException("Turnstile verificatie mislukt.");
-            }
+
+            await _turnstile.VerifyTokenAsync(registratie.TurnstileToken, cancellationToken);
+
             var id = Guid.NewGuid();
             var code = OtpCode.Generate();
             var nu = DateTime.UtcNow;
@@ -53,29 +52,33 @@ namespace _11klassiekers_2027_back.Interfaces
                 PloegNaam = registratie.PloegNaam.Trim(),
                 Verifier = OtpCode.CreateVerifier(id, code, _otpSecret),
                 AangemaaktOp = nu,
-                VerlooptOp = nu.AddMinutes(5)
+                VerlooptOp = nu.AddMinutes(5),
+                SchiftingUren = registratie.SchiftingUren,
+                SchiftingMinuten = registratie.SchiftingMinuten,
+                SchiftingSeconden = registratie.SchiftingSeconden
             };
             _db.CodeAanvragen.Add(codeAanvraag);
             await _db.SaveChangesAsync(cancellationToken);
             await _email.ZendBevestigAanvraag(email, code, cancellationToken);
-            return id;
+            return true;
         }
 
         public async Task<bool> VerwerkVerificatie(Guid aanvraagId, string code, CancellationToken cancellationToken)
         {
             var nu = DateTime.UtcNow;
-
+            var maxVerificatiePogingen = 5;
             // check turnstile
 
             await using var transactie = await _db.Database.BeginTransactionAsync(cancellationToken);
             var aanvraag = await _db.CodeAanvragen
-                .FromSqlInterpolated($"SELECT * FROM code_aanvragen WHERE id = {aanvraagId} FOR UPDATE")
+                .FromSqlInterpolated($"SELECT * FROM codeaanvragen WHERE id = {aanvraagId} FOR UPDATE")
                 .SingleOrDefaultAsync(cancellationToken);
-            if(aanvraag == null || aanvraag.GebruiktOp != null || aanvraag.VerlooptOp < nu)
+            if(aanvraag == null || aanvraag.GebruiktOp != null || aanvraag.VerlooptOp < nu || aanvraag.AantalPogingen >= maxVerificatiePogingen)
             {
                 return false; // Ongeldige aanvraag
             }
-
+            
+            aanvraag.AantalPogingen++;  
             // Controleer of de code geldig is (6 cijfers)
             var GeldigeCode = code.Length == 6 && code.All(c => c >= '0' && c <= '9') && OtpCode.Verify(aanvraagId, code, _otpSecret, aanvraag.Verifier);
             if (!GeldigeCode)
@@ -84,7 +87,7 @@ namespace _11klassiekers_2027_back.Interfaces
                 await transactie.CommitAsync(cancellationToken);
                 return false;
             }
-
+            aanvraag.GebruiktOp = nu;
             // controleer of gebruiker al bestaat
             var bestaandeGebruiker = await _db.Deelnemers.AnyAsync(d => d.GenormaliseerdEmail == aanvraag.GenormaliseerdEmail, cancellationToken);
             if (bestaandeGebruiker)

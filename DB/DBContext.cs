@@ -3,7 +3,7 @@
 namespace _11klassiekers_2027_back.DB
 {
 
-    // dotnet user-secrets set "Otp:SecretKey" "39LCh*KZMN3Q*T#noal^"
+
     public class DB_Context : DbContext
     {
         public DB_Context(DbContextOptions<DB_Context> options) : base(options)
