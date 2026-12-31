@@ -51,7 +51,9 @@ app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = ctx =>
     {
-        if (ctx.File.Name.Equals("index.html", StringComparison.OrdinalIgnoreCase))
+        // sw.js mag niet in de Cloudflare- of browsercache blijven hangen.
+        if (ctx.File.Name.Equals("index.html", StringComparison.OrdinalIgnoreCase)
+            || ctx.File.Name.Equals("sw.js", StringComparison.OrdinalIgnoreCase))
         {
             ctx.Context.Response.Headers["Cache-Control"] =
                 "no-cache, no-store, must-revalidate";

@@ -18,6 +18,7 @@ namespace _11klassiekers_2027_back.DB
         public DbSet<Uitslag> Uitslagen { get; set; }
         public DbSet<FinTransactie> FinTransacties { get; set; }
         public DbSet<CodeAanvraag> CodeAanvragen { get; set; }
+        public DbSet<PushAbonnement> PushAbonnementen { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -25,8 +26,8 @@ namespace _11klassiekers_2027_back.DB
             base.OnModelCreating(modelBuilder);
 
             modelBuilder.Entity<Deelnemer>().ToTable("deelnemers");
-            modelBuilder.Entity<Ploeg>().ToTable("ploegen");
-            modelBuilder.Entity<Renner>().ToTable("renners");
+            modelBuilder.Entity<Ploeg>().ToTable("ploegen").HasIndex(p => p.UciId).IsUnique();
+            modelBuilder.Entity<Renner>().ToTable("renners").HasIndex(r => r.UciId).IsUnique();
             modelBuilder.Entity<Selectie>().ToTable("selecties");
             modelBuilder.Entity<Wedstrijd>().ToTable("wedstrijden");
             modelBuilder.Entity<Uitslag>().ToTable("uitslagen");
@@ -41,12 +42,13 @@ namespace _11klassiekers_2027_back.DB
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Selectie>()
-                .ToTable("selecties")
-                .HasKey(s => new { s.DeelnemerId, s.RennerId });
+                .HasIndex(s => new { s.DeelnemerId, s.RennerId })
+                .IsUnique()
+                .HasFilter("\"PloegUit\" IS NULL");
 
             modelBuilder.Entity<Selectie>()
                 .HasOne(s => s.Deelnemer)
-                .WithMany()
+                .WithMany(d => d.Selecties)
                 .HasForeignKey(s => s.DeelnemerId)
                 .IsRequired()
                 .OnDelete(DeleteBehavior.Cascade);
@@ -56,7 +58,7 @@ namespace _11klassiekers_2027_back.DB
                 .WithMany()
                 .HasForeignKey(s => s.RennerId)
                 .IsRequired()
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Uitslag>()
                 
@@ -64,14 +66,31 @@ namespace _11klassiekers_2027_back.DB
                 .WithMany(r => r.Uitslagen)
                 .HasForeignKey(u => u.RennerId)
                 .IsRequired()
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Uitslag>()
                 .HasOne(u => u.Wedstrijd)
                 .WithMany(w => w.Uitslagen)
                 .HasForeignKey(u => u.WedstrijdId)
                 .IsRequired()
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Uitslag>()
+                .HasIndex(u => new { u.WedstrijdId, u.RennerId }).IsUnique();
+            modelBuilder.Entity<Uitslag>()
+                .HasIndex(u => new { u.WedstrijdId, u.Positie }).IsUnique();
+
+            modelBuilder.Entity<PushAbonnement>(entity =>
+            {
+                entity.ToTable("pushabonnementen");
+
+                entity.HasOne(p => p.Deelnemer)
+                    .WithMany(d => d.PushAbonnementen)
+                    .HasForeignKey(p => p.DeelnemerId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasIndex(p => p.Endpoint).IsUnique();
+            });
 
             modelBuilder.Entity<Deelnemer>()
                 .Property(d => d.AchterNaam)

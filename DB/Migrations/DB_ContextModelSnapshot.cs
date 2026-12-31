@@ -102,6 +102,9 @@ namespace _11klassiekers_2027_back.DB.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<bool>("IsAdmin")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("MetFoto")
                         .HasColumnType("boolean");
 
@@ -170,9 +173,49 @@ namespace _11klassiekers_2027_back.DB.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("UciId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
 
                     b.ToTable("ploegen", (string)null);
+                });
+
+            modelBuilder.Entity("_11klassiekers_2027_back.DB.PushAbonnement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AangemaaktOp")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Auth")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("DeelnemerId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Endpoint")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("P256dh")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeelnemerId");
+
+                    b.HasIndex("Endpoint")
+                        .IsUnique();
+
+                    b.ToTable("pushabonnementen", (string)null);
                 });
 
             modelBuilder.Entity("_11klassiekers_2027_back.DB.Renner", b =>
@@ -194,6 +237,10 @@ namespace _11klassiekers_2027_back.DB.Migrations
                     b.Property<int>("PloegId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("UciId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
 
                     b.HasIndex("PloegId");
@@ -203,10 +250,13 @@ namespace _11klassiekers_2027_back.DB.Migrations
 
             modelBuilder.Entity("_11klassiekers_2027_back.DB.Selectie", b =>
                 {
-                    b.Property<int>("DeelnemerId")
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("integer");
 
-                    b.Property<int>("RennerId")
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DeelnemerId")
                         .HasColumnType("integer");
 
                     b.Property<DateOnly>("PloegIn")
@@ -215,9 +265,16 @@ namespace _11klassiekers_2027_back.DB.Migrations
                     b.Property<DateOnly?>("PloegUit")
                         .HasColumnType("date");
 
-                    b.HasKey("DeelnemerId", "RennerId");
+                    b.Property<int>("RennerId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
 
                     b.HasIndex("RennerId");
+
+                    b.HasIndex("DeelnemerId", "RennerId")
+                        .IsUnique()
+                        .HasFilter("\"PloegUit\" IS NULL");
 
                     b.ToTable("selecties", (string)null);
                 });
@@ -243,7 +300,11 @@ namespace _11klassiekers_2027_back.DB.Migrations
 
                     b.HasIndex("RennerId");
 
-                    b.HasIndex("WedstrijdId");
+                    b.HasIndex("WedstrijdId", "Positie")
+                        .IsUnique();
+
+                    b.HasIndex("WedstrijdId", "RennerId")
+                        .IsUnique();
 
                     b.ToTable("uitslagen", (string)null);
                 });
@@ -282,6 +343,17 @@ namespace _11klassiekers_2027_back.DB.Migrations
                     b.Navigation("Deelnemer");
                 });
 
+            modelBuilder.Entity("_11klassiekers_2027_back.DB.PushAbonnement", b =>
+                {
+                    b.HasOne("_11klassiekers_2027_back.DB.Deelnemer", "Deelnemer")
+                        .WithMany("PushAbonnementen")
+                        .HasForeignKey("DeelnemerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Deelnemer");
+                });
+
             modelBuilder.Entity("_11klassiekers_2027_back.DB.Renner", b =>
                 {
                     b.HasOne("_11klassiekers_2027_back.DB.Ploeg", "Ploeg")
@@ -296,7 +368,7 @@ namespace _11klassiekers_2027_back.DB.Migrations
             modelBuilder.Entity("_11klassiekers_2027_back.DB.Selectie", b =>
                 {
                     b.HasOne("_11klassiekers_2027_back.DB.Deelnemer", "Deelnemer")
-                        .WithMany()
+                        .WithMany("Selecties")
                         .HasForeignKey("DeelnemerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -317,18 +389,25 @@ namespace _11klassiekers_2027_back.DB.Migrations
                     b.HasOne("_11klassiekers_2027_back.DB.Renner", "Renner")
                         .WithMany("Uitslagen")
                         .HasForeignKey("RennerId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("_11klassiekers_2027_back.DB.Wedstrijd", "Wedstrijd")
                         .WithMany("Uitslagen")
                         .HasForeignKey("WedstrijdId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Renner");
 
                     b.Navigation("Wedstrijd");
+                });
+
+            modelBuilder.Entity("_11klassiekers_2027_back.DB.Deelnemer", b =>
+                {
+                    b.Navigation("PushAbonnementen");
+
+                    b.Navigation("Selecties");
                 });
 
             modelBuilder.Entity("_11klassiekers_2027_back.DB.Ploeg", b =>

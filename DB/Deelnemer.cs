@@ -3,6 +3,7 @@
     public class Deelnemer
     {
         public int Id { get; set; }
+        public bool IsAdmin { get; set; } = false;
         public required string AchterNaam { get; set; }
         public required string VoorNaam { get; set; }
         public required string Email { get; set; }
@@ -13,5 +14,7 @@
         public int SchiftingUren { get; set; }
         public int SchiftingMinuten { get; set; }
         public int SchiftingSeconden { get; set; }
+        public ICollection<Selectie> Selecties { get; set; } = [];
+        public ICollection<PushAbonnement> PushAbonnementen { get; set; } = [];
     }
 }

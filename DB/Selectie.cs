@@ -2,9 +2,10 @@
 
 namespace _11klassiekers_2027_back.DB
 {
-    [PrimaryKey(nameof(DeelnemerId), nameof(RennerId))]
+
     public class Selectie
     {
+        public int Id { get; set; }
         public int DeelnemerId { get; set; }
         public Deelnemer Deelnemer { get; set; } = null!;
         public int RennerId { get; set; }

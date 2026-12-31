@@ -3,6 +3,7 @@
     public class Renner
     {
         public int Id { get; set; }
+        public required string UciId { get; set; }
         public required string Naam { get; set; }
         public string FotoUrl { get; set; } = string.Empty;
         public Ploeg Ploeg { get; set; } = null!;
