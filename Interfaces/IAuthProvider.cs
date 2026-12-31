@@ -59,7 +59,7 @@ namespace _11klassiekers_2027_back.Interfaces
             };
             _db.CodeAanvragen.Add(codeAanvraag);
             await _db.SaveChangesAsync(cancellationToken);
-            await _email.ZendBevestigAanvraag(email, code, cancellationToken);
+            await _email.ZendBevestigAanvraag(email, codeAanvraag.VoorNaam, id, code, cancellationToken);
             return id;
         }
 

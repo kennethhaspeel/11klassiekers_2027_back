@@ -105,6 +105,10 @@ namespace _11klassiekers_2027_back.DB.Migrations
                     b.Property<bool>("IsAdmin")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("KindeId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<bool>("MetFoto")
                         .HasColumnType("boolean");
 
@@ -179,6 +183,9 @@ namespace _11klassiekers_2027_back.DB.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("UciId")
+                        .IsUnique();
+
                     b.ToTable("ploegen", (string)null);
                 });
 
@@ -244,6 +251,9 @@ namespace _11klassiekers_2027_back.DB.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("PloegId");
+
+                    b.HasIndex("UciId")
+                        .IsUnique();
 
                     b.ToTable("renners", (string)null);
                 });
@@ -376,7 +386,7 @@ namespace _11klassiekers_2027_back.DB.Migrations
                     b.HasOne("_11klassiekers_2027_back.DB.Renner", "Renner")
                         .WithMany()
                         .HasForeignKey("RennerId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Deelnemer");

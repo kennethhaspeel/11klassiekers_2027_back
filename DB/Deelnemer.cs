@@ -4,6 +4,7 @@
     {
         public int Id { get; set; }
         public bool IsAdmin { get; set; } = false;
+        public string KindeId { get; set; } = string.Empty;
         public required string AchterNaam { get; set; }
         public required string VoorNaam { get; set; }
         public required string Email { get; set; }
