@@ -10,6 +10,9 @@ namespace _11klassiekers_2027_back.Interfaces
     {
         Task<Guid> VerwerkAanvraag(Registratie_dto registratie, CancellationToken cancellationToken);
         Task<bool> VerwerkVerificatie(Guid aanvraagId, string code, CancellationToken cancellationToken);
+        Task<Guid> VerwerkLoginAanvraag(LoginAanvraag_dto Login, CancellationToken cancellationToken);
+        Task<Deelnemer?> VerwerkLoginVerificatie(Guid aanvraagId, string code, CancellationToken cancellationToken);
+        Task<Deelnemer> GetDeelnemerById(int deelnemerId, CancellationToken cancellationToken);
     }
 
     public class AuthProvider : IAuthProvider
@@ -65,7 +68,7 @@ namespace _11klassiekers_2027_back.Interfaces
 
         public async Task<bool> VerwerkVerificatie(Guid aanvraagId, string code, CancellationToken cancellationToken)
         {
-            
+
             var maxVerificatiePogingen = 5;
             // check turnstile
 
@@ -74,12 +77,12 @@ namespace _11klassiekers_2027_back.Interfaces
                 .FromSqlInterpolated($"SELECT * FROM codeaanvragen WHERE id = {aanvraagId} FOR UPDATE")
                 .SingleOrDefaultAsync(cancellationToken);
             var nu = DateTime.UtcNow;
-            if(aanvraag == null || aanvraag.GebruiktOp != null || aanvraag.VerlooptOp < nu || aanvraag.AantalPogingen >= maxVerificatiePogingen)
+            if (aanvraag == null || aanvraag.GebruiktOp != null || aanvraag.VerlooptOp < nu || aanvraag.AantalPogingen >= maxVerificatiePogingen)
             {
                 return false; // Ongeldige aanvraag
             }
-            
-            aanvraag.AantalPogingen++;  
+
+            aanvraag.AantalPogingen++;
             // Controleer of de code geldig is (6 cijfers)
             var GeldigeCode = code.Length == 6 && code.All(c => c >= '0' && c <= '9') && OtpCode.Verify(aanvraagId, code, _otpSecret, aanvraag.Verifier);
             if (!GeldigeCode)
@@ -127,6 +130,83 @@ namespace _11klassiekers_2027_back.Interfaces
                 await transactie.RollbackAsync(cancellationToken);
                 return false;
             }
+        }
+
+        public async Task<Guid> VerwerkLoginAanvraag(LoginAanvraag_dto Login, CancellationToken cancellationToken)
+        {
+
+            var email = Login.Emailadres.Trim();
+            var genormaliseerdEmail = email.ToUpperInvariant();
+            await _turnstile.VerifyTokenAsync(Login.TurnstileToken, cancellationToken);
+            var deelnemer = await _db.Deelnemers.SingleOrDefaultAsync(d => d.GenormaliseerdEmail == genormaliseerdEmail, cancellationToken);
+            if (deelnemer == null || !deelnemer.Bevestigd)
+            {
+                return Guid.Empty; // Gebruiker bestaat niet of is niet actief
+            }
+            var id = Guid.NewGuid();
+            var code = OtpCode.Generate();
+            var nu = DateTime.UtcNow;
+            var AantalAanvragen = await _db.LoginAanvragen.CountAsync(a => 
+                a.DeelnemerId == deelnemer.Id && 
+                a.VerlooptOp > nu &&
+                a.GebruiktOp == null
+                , cancellationToken);
+            if(AantalAanvragen >= 5)
+            {
+                return Guid.Empty; // Te veel openstaande aanvragen
+            }
+            var codeAanvraag = new LoginAanvraag
+            {
+                Id = id,
+                DeelnemerId = deelnemer.Id,
+                Verifier = OtpCode.CreateVerifier(id, code, _otpSecret),
+                AangemaaktOp = nu,
+                VerlooptOp = nu.AddMinutes(15),
+                AantalPogingen = 0
+            };
+            _db.LoginAanvragen.Add(codeAanvraag);
+            await _db.SaveChangesAsync(cancellationToken);
+            await _email.ZendLoginAanvraag(deelnemer.Email, deelnemer.VoorNaam, id, code, cancellationToken);
+            return id;
+        }
+
+        public async Task<Deelnemer?> VerwerkLoginVerificatie(Guid aanvraagId, string code, CancellationToken cancellationToken)
+        {
+            var maxVerificatiePogingen = 5;
+            await using var transactie = await _db.Database.BeginTransactionAsync(cancellationToken);
+            var aanvraag = await _db.LoginAanvragen
+                .FromSqlInterpolated($"SELECT * FROM loginaanvragen WHERE id = {aanvraagId} FOR UPDATE")
+                .SingleOrDefaultAsync(cancellationToken);
+            var nu = DateTime.UtcNow;
+            if (aanvraag == null || aanvraag.GebruiktOp != null || aanvraag.VerlooptOp < nu || aanvraag.AantalPogingen >= maxVerificatiePogingen)
+            {
+                return null; // Ongeldige aanvraag
+            }
+            aanvraag.AantalPogingen++;
+            // Controleer of de code geldig is (6 cijfers)
+            var GeldigeCode = code.Length == 6 && code.All(c => c >= '0' && c <= '9') && OtpCode.Verify(aanvraagId, code, _otpSecret, aanvraag.Verifier);
+            if (!GeldigeCode)
+            {
+                await _db.SaveChangesAsync(cancellationToken);
+                await transactie.CommitAsync(cancellationToken);
+                return null;
+            }
+            aanvraag.GebruiktOp = nu;
+            await _db.SaveChangesAsync(cancellationToken);
+            await transactie.CommitAsync(cancellationToken);
+            return await _db.Deelnemers.SingleOrDefaultAsync(d => d.Id == aanvraag.DeelnemerId, cancellationToken);
+
+        }
+
+        public async Task<Deelnemer> GetDeelnemerById(int deelnemerId, CancellationToken cancellationToken)
+        {
+            var deelnemer = await _db.Deelnemers.SingleOrDefaultAsync(d => d.Id == deelnemerId, cancellationToken);
+            if (deelnemer == null)
+            {
+                throw new InvalidOperationException("Deelnemer niet gevonden.");
+            }
+            return deelnemer;
+
         }
     }
 }

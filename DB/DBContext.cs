@@ -1,11 +1,12 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 
 namespace _11klassiekers_2027_back.DB
 {
 
     //add-migration init -outputdir "DB/Migrations"
-    public class DB_Context : DbContext
+    public class DB_Context : DbContext, IDataProtectionKeyContext
     {
         public DB_Context(DbContextOptions<DB_Context> options) : base(options)
         {
@@ -18,7 +19,9 @@ namespace _11klassiekers_2027_back.DB
         public DbSet<Uitslag> Uitslagen { get; set; }
         public DbSet<FinTransactie> FinTransacties { get; set; }
         public DbSet<CodeAanvraag> CodeAanvragen { get; set; }
+        public DbSet<LoginAanvraag> LoginAanvragen { get; set; }
         public DbSet<PushAbonnement> PushAbonnementen { get; set; }
+        public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -33,6 +36,7 @@ namespace _11klassiekers_2027_back.DB
             modelBuilder.Entity<Uitslag>().ToTable("uitslagen");
             modelBuilder.Entity<FinTransactie>().ToTable("fintransacties");
             modelBuilder.Entity<CodeAanvraag>().ToTable("codeaanvragen");
+            modelBuilder.Entity<LoginAanvraag>().ToTable("loginaanvragen");
 
             modelBuilder.Entity<Ploeg>()
                 .HasMany(p => p.Renners)
@@ -117,6 +121,10 @@ namespace _11klassiekers_2027_back.DB
                 .IsRequired();
 
             modelBuilder.Entity<CodeAanvraag>()
+                .Property(a => a.Id)
+                .HasColumnName("id");
+
+            modelBuilder.Entity<LoginAanvraag>()
                 .Property(a => a.Id)
                 .HasColumnName("id");
 

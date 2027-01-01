@@ -22,6 +22,25 @@ namespace _11klassiekers_2027_back.DB.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FriendlyName")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Xml")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DataProtectionKeys");
+                });
+
             modelBuilder.Entity("_11klassiekers_2027_back.DB.CodeAanvraag", b =>
                 {
                     b.Property<Guid>("Id")
@@ -163,6 +182,37 @@ namespace _11klassiekers_2027_back.DB.Migrations
                     b.HasIndex("DeelnemerId");
 
                     b.ToTable("fintransacties", (string)null);
+                });
+
+            modelBuilder.Entity("_11klassiekers_2027_back.DB.LoginAanvraag", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("AangemaaktOp")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("AantalPogingen")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DeelnemerId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("GebruiktOp")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<byte[]>("Verifier")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<DateTime>("VerlooptOp")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("loginaanvragen", (string)null);
                 });
 
             modelBuilder.Entity("_11klassiekers_2027_back.DB.Ploeg", b =>

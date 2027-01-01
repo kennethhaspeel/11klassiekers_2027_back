@@ -16,8 +16,7 @@
             return HMACSHA256.HashData(secretKey, input);
         }
 
-        public static bool Verify(
-            Guid aanvraagId, string code, byte[] secretKey, byte[] opgeslagenVerifier)
+        public static bool Verify(Guid aanvraagId, string code, byte[] secretKey, byte[] opgeslagenVerifier)
         {
             var verifier = CreateVerifier(aanvraagId, code, secretKey);
             return CryptographicOperations.FixedTimeEquals(verifier, opgeslagenVerifier);
